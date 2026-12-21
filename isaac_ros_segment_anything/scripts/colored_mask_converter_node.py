@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 
 # SPDX-FileCopyrightText: NVIDIA CORPORATION & AFFILIATES
-# Copyright (c) 2025 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# Copyright (c) 2025-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -46,7 +46,15 @@ class ColoredMaskConverterNode(Node):
                 history=HistoryPolicy.KEEP_LAST,
                 depth=10))
 
-        self.create_subscription(Image, 'binary_segmentation_mask', self.mask_callback, 10)
+        # Only the latest mask is kept and reused for later images, so a deeper history would
+        # only replay stale masks. Reliable delivery is kept because masks can be sparse.
+        self.create_subscription(
+            Image, 'binary_segmentation_mask', self.mask_callback,
+            QoSProfile(
+                reliability=ReliabilityPolicy.RELIABLE,
+                durability=DurabilityPolicy.VOLATILE,
+                history=HistoryPolicy.KEEP_LAST,
+                depth=1))
 
     def mask_callback(self, msg):
         self.mask = msg

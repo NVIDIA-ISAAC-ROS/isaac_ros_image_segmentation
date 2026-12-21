@@ -54,7 +54,10 @@ if(BUILD_TESTING)
   include_directories(BEFORE /opt/ros/$ENV{ROS_DISTRO}/src/gmock_vendor/include)
 
   # Gtest for  unet decoder node
-  ament_add_gtest(unet_decoder_node_test test/unet_decoder_node_test.cpp)
+  ament_add_gtest(unet_decoder_node_test
+    test/unet_decoder_node_test.cpp
+    test/unet_decoder_output_test.cpp
+  )
   target_link_libraries(unet_decoder_node_test unet_decoder_node)
   target_include_directories(unet_decoder_node_test PUBLIC include/isaac_ros_unet/)
   ament_target_dependencies(unet_decoder_node_test rclcpp)
@@ -66,6 +69,7 @@ if(BUILD_TESTING)
 
   find_package(launch_testing_ament_cmake REQUIRED)
   add_launch_test(test/isaac_ros_unet_pol_test.py TIMEOUT "600")
+  add_launch_test(test/isaac_ros_unet_decoder_test.py TIMEOUT "120")
 endif()
 
 

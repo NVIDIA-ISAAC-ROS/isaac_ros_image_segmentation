@@ -58,6 +58,12 @@ install(
 ament_export_include_directories(include/${PROJECT_NAME})
 ament_export_libraries(${PROJECT_NAME})
 
+if(BUILD_TESTING)
+  find_package(ament_cmake_gtest REQUIRED)
+  ament_add_gtest(segmentation_kernels_test test/segmentation_kernels_test.cpp)
+  target_link_libraries(segmentation_kernels_test ${PROJECT_NAME} CUDA::cudart)
+endif()
+
 # Embed versioning information into installed files
 ament_index_get_resource(ISAAC_ROS_COMMON_CMAKE_PATH isaac_ros_common_cmake_path isaac_ros_common)
 include("${ISAAC_ROS_COMMON_CMAKE_PATH}/isaac_ros_common-version-info.cmake")
